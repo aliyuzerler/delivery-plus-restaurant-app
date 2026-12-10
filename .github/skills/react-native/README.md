@@ -1,66 +1,64 @@
-# Delivery Plus — React Native Copilot Skills
+# Delivery Plus — React Native Copilot Yetenekleri
 
-This directory is the AI engineering foundation for building the **Delivery Plus mobile
-client**. It does not contain the mobile app itself — no `ios/`, `android/`, screens, or
-navigation code exist yet. It contains the guardrails Copilot should apply once that work
-starts.
+Bu dizin, **Delivery Plus mobil istemcisini** geliştirmek için yapay zekâ mühendislik temelidir. Mobil
+uygulamanın kendisini içermez — henüz `ios/`, `android/`, ekran veya gezinme kodu yoktur. Bu iş
+başladığında Copilot'un uygulaması gereken kılavuzları içerir.
 
-Everything here is grounded in the real backend at the time of writing (repo
-`Delivery-Plus0/delivery-plus`, branch `dev`, commit `afee937`). When the backend changes,
-re-inspect it — do not assume these documents stay accurate forever. See each skill's
-"Verify before relying on this" note for what to re-check.
+Buradaki her şey, yazım anındaki gerçek backend'e dayanır (depo
+`Delivery-Plus0/delivery-plus`, dal `dev`, işlem `afee937`). Backend değiştiğinde yeniden
+inceleyin — bu dokümanların sonsuza dek doğru kaldığını varsaymayın. Neyin yeniden denetleneceği
+için her yeteneğin "Güvenmeden önce doğrulayın" notuna bakın.
 
-## Why skills instead of one big instructions file
+## Neden tek büyük bir talimat dosyası yerine yetenekler
 
-`.github/copilot-instructions.md` (if the repo adds one) should stay short and only point
-here. Each skill below is scoped to one concern, so Copilot loads only what's relevant to
-the task at hand instead of one huge prompt for every request.
+`.github/copilot-instructions.md` (depo eklerse) kısa kalmalı ve yalnızca buraya işaret etmelidir.
+Aşağıdaki her yetenek tek bir konuya odaklanır; böylece Copilot her istekte devasa bir istem yerine
+yalnızca görevle ilgili olanı yükler.
 
-## Skills and when Copilot should use each one
+## Yetenekler ve Copilot her birini ne zaman kullanmalı
 
-| Skill | Use it when |
+| Yetenek | Ne zaman kullanılır |
 |---|---|
-| `react-native-feature-development` | Any "implement feature X" request. This is the entry point — it tells Copilot to inspect first, then walks the requirement → contract → types → service → hooks → UI → screen → tests pipeline. Start here for anything non-trivial. |
-| `react-native-architecture` | Deciding folder placement, module boundaries, where a new piece of code should live. |
-| `react-native-components` | Building or reviewing any UI component. |
-| `react-native-design-system` | Choosing colors, spacing, typography, or touch-target sizing; anything visual. Pairs with `BRANDING.md`. |
-| `react-native-api-integration` | Adding or changing any network call. Pairs with `API-CONTRACT.md`. |
-| `react-native-auth` | Login, register, session restore, token storage, protected requests. |
-| `react-native-navigation` | Adding screens, auth-gated routes, deep links, route params. |
-| `react-native-state-management` | Deciding whether something is local UI state, server state, or global state. |
-| `react-native-forms` | Any input form: registration, login, checkout, profile edit. |
-| `react-native-performance` | Lists, images, re-render issues, startup time. |
-| `react-native-accessibility` | Any interactive component — should be applied alongside `react-native-components`, not after it. |
-| `react-native-security` | Token storage, secrets, logging, deep links, WebViews. |
-| `react-native-testing` | Writing or reviewing tests at any level. |
-| `react-native-code-review` | Reviewing a diff or PR for mobile code. |
+| `react-native-feature-development` | Her "X özelliğini uygula" isteği. Giriş noktası budur — önce incelemeyi söyler, sonra gerekçe → sözleşme → tipler → servis → kancalar → UI → ekran → testler hattını yürütür. Önemsiz olmayan her şey için buradan başlayın. |
+| `react-native-architecture` | Klasör yerleşimi, modül sınırları, yeni bir kod parçasının nerede yaşayacağına karar verme. |
+| `react-native-components` | Herhangi bir UI bileşenini oluşturma veya inceleme. |
+| `react-native-design-system` | Renk, aralık, tipografi veya dokunma hedefi boyutu seçme; görsel her şey. `BRANDING.md` ile birlikte kullanılır. |
+| `react-native-api-integration` | Herhangi bir ağ çağrısı ekleme veya değiştirme. `API-CONTRACT.md` ile birlikte kullanılır. |
+| `react-native-auth` | Oturum açma, kaydolma, oturum geri yükleme, belirteç saklama, korumalı istekler. |
+| `react-native-navigation` | Ekran ekleme, kimlikle korunmuş rotalar, derin bağlantılar, rota parametreleri. |
+| `react-native-state-management` | Bir şeyin yerel UI durumu, sunucu durumu mı yoksa global durum mu olduğuna karar verme. |
+| `react-native-forms` | Her girdi formu: kayıt, oturum açma, ödeme, profil düzenleme. |
+| `react-native-performance` | Listeler, görseller, yeniden çizim sorunları, başlangıç süresi. |
+| `react-native-accessibility` | Her etkileşimli bileşen — `react-native-components` ile *birlikte*, sonra değil. |
+| `react-native-security` | Belirteç saklama, sırlar, günlükleme, derin bağlantılar, WebView'ler. |
+| `react-native-testing` | Her düzeyde test yazma veya inceleme. |
+| `react-native-code-review` | Mobil kod için bir diff'i veya PR'ı inceleme. |
 
-## How the skills relate to each other
+## Yetenekler birbirıyla nasıl ilişkili
 
-`react-native-feature-development` is the orchestrator: it references the other skills at
-the point in the workflow where they apply (contract → `react-native-api-integration`,
-UI → `react-native-components` + `react-native-design-system`, etc.) rather than duplicating
-their content. If you're extending these skills, keep that pattern — put a concern in exactly
-one skill and cross-reference it from others.
+`react-native-feature-development` orkestra şefidir: diğer yeteneklere, iş akışında geçerli oldukları
+noktada başvurur (sözleşme → `react-native-api-integration`,
+UI → `react-native-components` + `react-native-design-system` vb.) içeriklerini yinelemek yerine.
+Bu yetenekleri genişletiyorsanız bu deseni koruyun — bir konuyu tam olarak tek bir yeteneğe koyun ve
+diğerlerinden çapraz başvurun.
 
-## Where things live
+## Neler nerede
 
-- **Branding assets**: `assets/logo.png` (combined logomark + wordmark, used in the
-  repository README) and `assets/icon.png` (126×126 mark-only icon). See
-  `react-native-design-system/BRANDING.md` for verified colors and usage.
-- **Backend API contract**: there is no committed OpenAPI JSON file in this repo. The
-  gateway aggregates each service's live Swagger at `/docs` (see
-  `services/api-gateway/src/main.ts`). See
-  `react-native-api-integration/API-CONTRACT.md` for how to inspect the real contract and
-  a summary of the endpoint families that exist today.
-- **Backend architecture reference**: `.project-context/` (in particular `02-system-architecture.md`,
+- **Marka varlıkları**: `assets/logo.png` (birleşik logo + yazı işareti; depo README'sinde kullanılır)
+  ve `assets/icon.png` (126×126, yalnızca işaret). Doğrulanmış renkler ve kullanım için
+  `react-native-design-system/BRANDING.md` dosyasına bakın.
+- **Backend API sözleşmesi**: bu depoda işlenmiş bir OpenAPI JSON dosyası yoktur. Gateway her servisin
+  canlı Swagger'ını `/docs` altında birleştirir (bkz.
+  `services/api-gateway/src/main.ts`). Gerçek sözleşmeyi incelemek ve bugün var olan uç ailelerinin
+  özeti için `react-native-api-integration/API-CONTRACT.md` dosyasına bakın.
+- **Backend mimari başvurusu**: `.project-context/` (özellikle `02-system-architecture.md`,
   `06-api-gateway.md`, `07-auth-and-security.md`, `10-conventions-and-patterns.md`,
-  `11-testing-strategy.md`) and `docs/services/*.md`.
+  `11-testing-strategy.md`) ve `docs/services/*.md`.
 
-## How the mobile architecture should evolve
+## Mobil mimari nasıl evrilmeli
 
-No mobile stack decisions (navigation library, state library, HTTP client) are made yet.
-`react-native-architecture`, `react-native-navigation`, and `react-native-state-management`
-describe *shapes*, not mandated dependencies — the first real feature implementation should
-pick concrete libraries, document the choice once, and every skill assumes that choice from
-then on rather than re-deciding it each time.
+Henüz hiçbir mobil yığını kararı verilmedi (gezinme kütüphanesi, durum kütüphanesi, HTTP istemcisi).
+`react-native-architecture`, `react-native-navigation` ve `react-native-state-management`
+*biçimleri* anlatır, zorunlu bağımlılıklar değil — ilk gerçek özellik uygulaması somut kütüphaneleri
+seçmeli, seçimi bir kez belgelemeli ve o noktadan sonra her yetenek bu seçimi yeniden tartmak yerine
+varsaymalıdır.

@@ -1,99 +1,112 @@
-# Restaurant app — UI / E2E tests (Maestro)
+# Restoran uygulaması — UI / E2E testleri (Maestro)
 
-Real UI automation: Maestro drives the app's own screens in Chromium; nothing is mocked. The backend
-is the isolated E2E stack from the `delivery-plus` repo with deterministic seed data, shared with the
-customer and driver app suites.
+Gerçek UI otomasyonu: Maestro uygulamanın kendi ekranlarını Chromium'da kullanır; hiçbir şey taklit
+edilmez (mock'lanmaz). Backend, `delivery-plus` deposundan belirleyici veri yüklü izole E2E yığınıdır;
+müşteri ve sürücü uygulaması setleriyle paylaşılır.
 
 ```text
-seed:e2e (deterministic data) → E2E stack (gateway :3100, own DB/Redis/Kafka/S3 volumes)
-  → app web build (EXPO_PUBLIC_API_BASE_URL=http://localhost:3100) served on :8085
-  → Maestro (Chromium, 1280×1400) → UI actions + assertions → JUnit + screenshots in e2e/.artifacts/
+seed:e2e (belirleyici veri) → E2E yığını (gateway :3100, kendi DB/Redis/Kafka/S3 birimleri)
+  → uygulama web derlemesi (EXPO_PUBLIC_API_BASE_URL=http://localhost:3100), :8085'te sunulur
+  → Maestro (Chromium, 1280×1400) → UI eylemleri + doğrulamalar → e2e/.artifacts/ içinde JUnit + ekran görüntüleri
 ```
 
-Ports differ from the customer (web 8083, control 8090) and driver (8084, 8091) runners so all three
-suites can run on one machine. The gateway allows browser requests from 8085 in development
+Portlar, müşteri (web 8083, kontrol 8090) ve sürücü (8084, 8091) çalıştırıcılarından farklıdır; böylece
+üç set tek makinede çalışabilir. Gateway geliştirmede 8085'ten gelen tarayıcı isteklerine izin verir
 (delivery-plus #124).
 
-## Run locally
+## Yerelde çalıştırma
 
-Prerequisites: Docker, Node 22, Java 17+, and the Maestro CLI (`maestro --version`, 2.11+).
+Ön koşullar: Docker, Node 22, Java 17+ ve Maestro CLI (`maestro --version`, 2.11+).
 
 ```bash
-# 1. Backend E2E environment (in ../delivery-plus)
-npm run e2e:env:reset     # down → up (fresh volumes) → seed:e2e
+# 1. Backend E2E ortamı (../delivery-plus içinde)
+npm run e2e:env:reset     # down → up (taze birimler) → seed:e2e
 
-# 2. UI tests (in this repo)
+# 2. UI testleri (bu depoda)
 npm run e2e:smoke -- --build --headless
 npm run e2e:all -- --headless
 ```
 
-`--build` always exports with `--clear`: a warm Metro cache can keep a previously inlined
-`EXPO_PUBLIC_API_BASE_URL`. The suites can be re-run without a reset: every flow creates its own order.
+`--build` her zaman `--clear` ile dışa aktarır: ısınmış bir Metro önbelleği, daha önce gömülmüş bir
+`EXPO_PUBLIC_API_BASE_URL`'i tutabilir. Setler sıfırlama olmadan yeniden çalıştırılabilir: her akış
+kendi siparişini oluşturur.
 
-**Sessions (#34).** The `session` suite stays signed in for six minutes of 60-second access tokens, then signs out. It needs a stack started with short tokens, and refuses to run otherwise:
+**Oturumlar (#34).** `session` seti, 60 saniyelik erişim belirteçleriyle altı dakika oturumda kalır, sonra çıkış yapar. Kısa belirteçlerle başlatılmış bir yığın ister, aksi halde çalışmayı reddeder:
 
 ```bash
-JWT_EXPIRES_IN=60s npm run e2e:env:up   # in ../delivery-plus (or restart only auth-service with it)
+JWT_EXPIRES_IN=60s npm run e2e:env:up   # ../delivery-plus içinde (veya auth-service'i yeniden başlatın)
 npm run e2e:session -- --headless
 ```
 
-**Email verification (#38).** The `verification` suite signs in an unverified owner through the email-code screen (owners don't sign up in this app). It needs auth-service to require verification (backend #252), and refuses to run otherwise. The runner reads each code from the test email sender (Redis `test:email:<address>`):
+**E-posta doğrulama (#38).** `verification` seti, doğrulanmamış bir sahibi e-posta kodu ekranı üzerinden
+oturum açtırır (sahipler bu uygulamada kaydolmaz). auth-service'in doğrulama istemesini gerektirir
+(backend #252), aksi halde çalışmayı reddeder. Çalıştırıcı her kodu test e-posta göndericisinden okur
+(Redis `test:email:<adres>`):
 
 ```bash
-EMAIL_VERIFICATION_REQUIRED=true npm run e2e:env:up   # in ../delivery-plus (or restart only auth-service with it)
+EMAIL_VERIFICATION_REQUIRED=true npm run e2e:env:up   # ../delivery-plus içinde (veya auth-service'i yeniden başlatın)
 npm run e2e:verification -- --headless
 ```
 
-## Suites
+## Setler
 
-| Suite | Flows | Runs in CI |
+| Set | Akışlar | CI'da çalışır |
 | --- | --- | --- |
-| `smoke` | owner signs in → QA Kitchen (open) is shown → a new paid order is in "New orders" with its total and the *Start preparing* action · Menu tab: QA Fries → *Sold out* (checked on the public menu) → back; restaurant → *Busy* (checked on the public restaurant) → *Open* · **onboarding (#28):** a new owner signs up → wizard (details, location, photos skipped) → the review step lists the missing menu → the real menu editor (the Open control isn't offered yet) → a category and an item → submit → "under review" → approved through the API → *Open* (checked on the public restaurant) | every PR |
-| `session` | **60-second access tokens:** signed in for six minutes, reloading the board after every token expiry (five refreshes) · sign out → sign-in screen, and a reload stays signed out | every PR and nightly, after the main suite, with auth-service restarted at `JWT_EXPIRES_IN=60s` |
-| `verification` | **email verification on:** an unverified owner signs in → the code screen → Resend inside the minute is refused (429, countdown restarts) → after it a new code → verify → sign in → "Set up your restaurant" (no restaurant yet) | every PR and nightly, after the session suite, with auth-service restarted at `EMAIL_VERIFICATION_REQUIRED=true` |
-| `business` | no driver free → a new paid order → *Start preparing* → "In kitchen" → *Ready for pickup* → "Ready for pickup" (no further action) → automatic dispatch created the delivery | nightly / manual |
+| `smoke` | sahip oturum açar → QA Kitchen (açık) gösterilir → yeni ödenmiş bir sipariş, toplamı ve *Hazırlamaya başla* eylemiyle "Yeni siparişler"dedir · Menü sekmesi: QA Fries → *Tükendi* (herkese açık menüden denetlenir) → geri; restoran → *Meşgul* (herkese açık restorandan denetlenir) → *Açık* · **kayıt akışı (#28):** yeni bir sahip kaydolur → sihirbaz (ayrıntılar, konum; fotoğraflar atlanır) → inceleme adımı eksik menüyü listeler → gerçek menü editörü (Açık denetimi henüz sunulmaz) → bir kategori ve bir ürün → gönder → "incelemede" → API üzerinden onaylanır → *Açık* (herkese açık restorandan denetlenir) | her PR |
+| `session` | **60 saniyelik erişim belirteçleri:** altı dakika oturumda kalır, panoyu her belirteç bitiminde yeniden yükler (beş yenileme) · çıkış → oturum açma ekranı ve yeniden yükleme çıkış kalmaya devam eder | her PR ve gecelik, ana setten sonra, auth-service `JWT_EXPIRES_IN=60s` ile yeniden başlatılmış |
+| `verification` | **e-posta doğrulama açık:** doğrulanmamış sahip oturum açar → kod ekranı → dakika içinde Yeniden gönder reddedilir (429, geri sayım yeniden başlar) → sonra yeni kod → doğrula → oturum aç → "Restoranınızı kurun" (henüz restoran yok) | her PR ve gecelik, session setinden sonra, auth-service `EMAIL_VERIFICATION_REQUIRED=true` ile yeniden başlatılmış |
+| `business` | boşta sürücü yok → yeni ödenmiş bir sipariş → *Hazırlamaya başla* → "Mutfakta" → *Teslim almaya hazır* → "Teslim almaya hazır" (başka eylem yok) → otomatik görevlendirme teslimatı oluşturdu | gecelik / elle |
 
-## Test data (from `npm run seed:e2e`)
+## Test verisi (`npm run seed:e2e` kaynaklı)
 
-| Account | Role | Use |
+| Hesap | Rol | Kullanım |
 | --- | --- | --- |
-| `qa.restaurant@delivery-plus.test` | RESTAURANT_OWNER | signs in to the app; owns QA Kitchen (OPEN). QA Night Cafe (CLOSED) has its own owner, `qa.restaurant2@…`: one restaurant per owner (backend #208) |
-| `qa.customer@delivery-plus.test` | CUSTOMER | places the orders (stand-in) |
-| `qa.driver@delivery-plus.test` | DRIVER | taken offline by the business-flow fixture, restored afterwards |
+| `qa.restaurant@delivery-plus.test` | RESTAURANT_OWNER | uygulamaya oturum açar; QA Kitchen'ın (OPEN) sahibi. QA Night Cafe'nin (CLOSED) kendi sahibi vardır: `qa.restaurant2@…`; sahip başına bir restoran (backend #208) |
+| `qa.customer@delivery-plus.test` | CUSTOMER | siparişleri verir (vekil) |
+| `qa.driver@delivery-plus.test` | DRIVER | iş akışı düzeltmesiyle çevrimdışı yapılır, sonra geri koyulur |
 
-Seeded orders (S1–S4) are never modified: the customer app's flows rely on them.
+Yüklenmiş siparişler (S1-S4) asla değiştirilmez: müşteri uygulamasının akışları onlara dayanır.
 
-## How flows interact with things the app can't do
+## Akışlar, uygulamanın yapamadığı şeylerle nasıl etkileşir
 
-`e2e/scripts/run.mjs` hosts a small control server on `:8092`. Flows call it with
-`runScript: ../../scripts/control.js` to:
+`e2e/scripts/run.mjs` `:8092` üzerinde küçük bir kontrol sunucusu çalıştırır. Akışlar ona
+`runScript: ../../scripts/control.js` ile şunlar için çağrı yapar:
 
-- `scenario/order-confirmed`: act as the **customer** (cart → order → payment) through the real
-  gateway, so a fresh CONFIRMED order reaches the board. The customer app covers this in its own suite.
-- `driver/offline` (fixture): no driver is free, so a ready order stays "Ready for pickup" while the
-  flow checks the board instead of moving on within a second.
-- `order/assert-dispatched` (verification, read-only as the customer): the order is ready and
-  delivery-service created its delivery. Nothing creates or assigns a delivery.
+- `scenario/order-confirmed`: gerçek gateway üzerinden **müşteri** olarak davranmak (sepet → sipariş →
+  ödeme); böylece taze bir CONFIRMED sipariş panoya ulaşır. Müşteri tarafını müşteri uygulaması kendi
+  setinde kapsar.
+- `driver/offline` (düzeltme): boşta sürücü olmadığından, akış panoyu denetlerken hazır bir sipariş
+  "Teslim almaya hazır" olarak kalır ve bir saniye içinde ilerlemez.
 
-- `verify/fries-sold-out`, `verify/kitchen-busy` (read-only, public reads): the owner's availability changes reached the server.
-- `onboarding/new-owner`, `onboarding/find` (read-only): a fresh owner address and restaurant name, then the new restaurant's first category for the editor.
-- `onboarding/approve`: act as **staff** with `onboarding.review` (the stack's super admin) and approve the exact submission, after checking the owner can't approve it. The admin console comes with Production 3.
-- `onboarding/assert-open` (verification, public reads): the approved restaurant is OPEN and listed. `onboarding/close` closes it afterwards, so it never takes QA Kitchen's orders.
+- `order/assert-dispatched` (doğrulama, müşteri olarak salt-okunur): sipariş hazırdır ve delivery-service
+  teslimatını oluşturmuştur. Hiçbir şey teslimat oluşturmaz veya atamaz.
 
-After the suite the runner puts QA Kitchen back to OPEN with the seed's availability (QA Soup sold out, all else available), and the QA driver back as the seed left it (online, free); a delivery that
-was waiting for them is assigned on the next sweep and finished. Between flows it clears
-`ratelimit:*` keys in the E2E Redis only.
+- `verify/fries-sold-out`, `verify/kitchen-busy` (salt-okunur, herkese açık okumalar): sahibin müsaitlik
+  değişiklikleri sunucuya ulaşmıştır.
+- `onboarding/new-owner`, `onboarding/find` (salt-okunur): taze bir sahip adresi ve restoran adı, sonra
+  editör için yeni restoranın ilk kategorisi.
+- `onboarding/approve`: `onboarding.review` yetkisiyle **personel** olarak davranmak (yığının süper
+  admini) ve sahibin onaylayamadığını denetledikten sonra tam gönderimi onaylamak. Admin konsolu
+  Production 3 ile gelir.
+- `onboarding/assert-open` (doğrulama, herkese açık okumalar): onaylanmış restoran AÇIK ve listelenmiştir.
+  `onboarding/close` sonra kapatır; böylece QA Kitchen'ın siparişlerini hiç almaz.
 
-## Selectors
+Setten sonra çalıştırıcı, QA Kitchen'ı verinin müsaitliğiyle AÇIK duruma geri koyar (QA Soup tükenmiş,
+gerisi müsait) ve QA sürücüsünü verinin bıraktığı duruma (çevrimiçi, boşta) geri koyar; onu bekleyen bir
+teslimat sonraki taramada atanır ve bitirilir. Akışlar arasında yalnızca E2E Redis'indeki
+`ratelimit:*` anahtarlarını temizler.
 
-Controls carry `testID` and `nativeID` with the same value (see the shared UI components). Maestro's
-`id:` matches the HTML `id` on web. Text selectors are regular expressions: escape `$`, `.`, `?`.
+## Seçiciler
 
-Main ids: `restaurant-heading`, `restaurant-status`, `restaurant-select-<restaurantId>`,
+Kontroller aynı değerle `testID` ve `nativeID` taşır (paylaşılan UI bileşenlerine bakın). Maestro'nun
+`id:` eşlemesi web'de HTML `id`'ye yapılır. Metin seçicileri düzenli ifadedir: `$`, `.`, `?`
+karakterlerini kaçırın.
+
+Ana kimlikler: `restaurant-heading`, `restaurant-status`, `restaurant-select-<restaurantId>`,
 `lane-<STATUS>`, `order-<id>`, `order-<id>-status`, `order-<id>-total`,
 `order-<id>-start-preparing`, `order-<id>-ready-for-pickup`, `orders-refresh`, `sign-out`, `tab-orders`, `tab-menu`,
 `restaurant-availability`, `restaurant-status-<OPEN|BUSY|CLOSED>`, `item-<id>-availability`, `item-<id>-toggle`.
-Onboarding (#28): `login-register`, `register-<full-name|email|phone|password|submit>`, `application-status`,
+Kayıt akışı (#28): `login-register`, `register-<full-name|email|phone|password|submit>`, `application-status`,
 `application-status-badge`, `onboarding-start`, `onboarding-continue`, `onboarding-step-<details|location|photos|menu|review>`,
 `onboarding-tab-<step>`, `onboarding-<name|legal-name|registration|tax-card|phone|cuisine|description|address|latitude|longitude>`,
 `onboarding-next`, `onboarding-back`, `onboarding-open-menu`, `onboarding-missing-<requirement>`, `onboarding-ready`, `onboarding-submit`.
