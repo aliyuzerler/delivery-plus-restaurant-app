@@ -15,6 +15,11 @@ import { SessionEndedScreen } from '@/components/session-ended';
 import { BrandColors, FontFamily } from '@/constants/theme';
 import { loadSavedLocale, useLocale } from '@/i18n';
 import { hydrateSession, useAuthSession } from '@/services/session';
+import {
+  currentPushToken,
+  registerForPushNotifications,
+  unregisterForPushNotifications,
+} from '@/services/push';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -61,6 +66,22 @@ export default function RootLayout() {
     // Keep the native splash up until we know which stack to show, so there's no flash of the wrong screen.
     if (session.hydrated && localeReady && fontsReady) SplashScreen.hide();
   }, [session.hydrated, localeReady, fontsReady]);
+
+  // Faz 5.5 (#229): pushes follow the signed-in owner — the "new order" push is the one this
+  // app must never miss. Sign-in registers this install; sign-out unregisters the token so
+  // the next owner of the device gets nothing of the previous one's. Failures stay silent:
+  // the kitchen board itself is the record.
+  useEffect(() => {
+    if (!session.hydrated) return;
+    if (session.session) {
+      void registerForPushNotifications().catch(() => undefined);
+    } else {
+      void (async () => {
+        const token = await currentPushToken().catch(() => null);
+        if (token) await unregisterForPushNotifications(token).catch(() => undefined);
+      })();
+    }
+  }, [session.hydrated, session.session]);
 
   if (!session.hydrated || !localeReady || !fontsReady) {
     return null;

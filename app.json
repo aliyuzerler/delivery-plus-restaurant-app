@@ -40,7 +40,8 @@
           "photosPermission": "Delivery Plus uses your photos to add pictures of your menu items.",
           "cameraPermission": "Delivery Plus uses your camera to take pictures of your menu items."
         }
-      ]
+      ],
+      "expo-notifications"
     ],
     "experiments": {
       "typedRoutes": true,

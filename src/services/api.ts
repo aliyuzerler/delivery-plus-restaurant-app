@@ -241,6 +241,7 @@ export async function apiPut<T>(path: string, body: unknown, authRequired = fals
   }, authRequired);
 }
 
-export async function apiDelete<T = void>(path: string, authRequired = false): Promise<T> {
-  return request<T>(path, { method: 'DELETE' }, authRequired);
+export async function apiDelete<T = void>(path: string, body?: unknown, authRequired = false): Promise<T> {
+  // Faz 5.5: DELETE with a body — the push-device unregister carries the token to remove.
+  return request<T>(path, { method: 'DELETE', ...(body !== undefined ? { body: JSON.stringify(body) } : {}) }, authRequired);
 }
