@@ -113,7 +113,7 @@ export function ItemSheet({ restaurantId, categories, item, categoryId, onClose,
       />
       <FormTextInput
         testID="item-editor-price"
-        label={t('Price (EGP)')}
+        label={t('Price (TRY)')}
         value={draft.price}
         onChangeText={(price) => set({ price })}
         keyboardType="decimal-pad"

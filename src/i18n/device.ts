@@ -1,14 +1,15 @@
 import * as SecureStore from 'expo-secure-store';
-import { I18nManager, Platform } from 'react-native';
+import { Platform } from 'react-native';
 
-import { getLocale, isRTL, setCurrentLocale, type Locale } from './core';
+import { getLocale, setCurrentLocale, type Locale } from './core';
 
 const STORAGE_KEY = 'delivery-plus.locale';
 
 /**
- * Switches the language (#151), remembers it and sets the layout direction. On the web the direction
- * applies at once; native apps flip right-to-left on the next start (React Native's I18nManager).
- * Resolves to whether a restart is needed for the direction to change.
+ * Switches the language (#151) and remembers it. Both Turkish and English are left-to-right, so
+ * unlike the Arabic original there is no layout flip and never a restart to ask for; the web
+ * branch still syncs `dir`/`lang` so the document stays honest. Resolves to whether a restart is
+ * needed for the direction to change (always false).
  */
 export async function setLocale(locale: Locale): Promise<boolean> {
   setCurrentLocale(locale);
@@ -25,24 +26,17 @@ export async function loadSavedLocale(): Promise<Locale> {
 }
 
 function applyDirection(locale: Locale): boolean {
-  const rtl = isRTL(locale);
-  if (Platform.OS === 'web') {
-    if (typeof document !== 'undefined') {
-      document.documentElement.dir = rtl ? 'rtl' : 'ltr';
-      document.documentElement.lang = locale;
-    }
-    return false;
+  if (Platform.OS === 'web' && typeof document !== 'undefined') {
+    document.documentElement.dir = 'ltr';
+    document.documentElement.lang = locale;
   }
-  I18nManager.allowRTL(true);
-  if (I18nManager.isRTL === rtl) return false;
-  I18nManager.forceRTL(rtl);
-  return true;
+  return false;
 }
 
 async function readSaved(): Promise<Locale | null> {
   try {
     const value = Platform.OS === 'web' ? globalThis.localStorage?.getItem(STORAGE_KEY) : await SecureStore.getItemAsync(STORAGE_KEY);
-    return value === 'ar' || value === 'en' ? value : null;
+    return value === 'tr' || value === 'en' ? value : null;
   } catch {
     return null;
   }

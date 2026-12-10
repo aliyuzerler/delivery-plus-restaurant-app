@@ -92,7 +92,7 @@ const icons = {
 
 export type IconName = keyof typeof icons;
 
-/** Icons that point along the reading direction, so they flip in Arabic (right to left). */
+/** Icons that point along the reading direction, so they flip in a right-to-left locale (none today: tr and en are LTR). */
 const DIRECTIONAL: ReadonlySet<IconName> = new Set<IconName>(['back', 'chevronRight', 'logout']);
 
 /**

@@ -83,7 +83,7 @@ export const Colors = {
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
 /**
- * Readex Pro (Arabic + Latin), loaded in the root layout from @expo-google-fonts/readex-pro. Custom fonts
+ * Readex Pro (Latin, Turkish glyphs included), loaded in the root layout from @expo-google-fonts/readex-pro. Custom fonts
  * ignore `fontWeight` on Android, so each weight is its own family: use `fontFamilyFor(weight)`.
  */
 export const FontFamily = {

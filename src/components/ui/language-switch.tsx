@@ -6,8 +6,8 @@ import { BrandColors, Elevation, Radius, Spacing } from '@/constants/theme';
 import { LOCALE_NAMES, LOCALES, setLocale, t, useLocale } from '@/i18n';
 
 /**
- * Arabic / English switch (#151), drawn as the Figma segmented control (Redesign 2026).
- * Ids: `language-ar`, `language-en`.
+ * Turkish / English switch (#151), drawn as the Figma segmented control (Redesign 2026).
+ * Ids: `language-tr`, `language-en`.
  */
 export function LanguageSwitch() {
   const locale = useLocale();

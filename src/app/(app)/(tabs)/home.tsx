@@ -49,7 +49,7 @@ export default function HomeScreen() {
   const [notice, setNotice] = useState<string | null>(null);
   const hideNotice = useCallback(() => setNotice(null), []);
   const [lane, setLane] = useState<KitchenLaneStatus>('CONFIRMED');
-  const otherLocale = useLocale() === 'ar' ? 'en' : 'ar';
+  const otherLocale = useLocale() === 'tr' ? 'en' : 'tr';
   const sidebar = width >= SIDEBAR_MIN_WIDTH;
 
   async function refreshAll() {
@@ -124,7 +124,7 @@ export default function HomeScreen() {
               {KITCHEN_LANES.map((item) => (
                 <Kpi key={item.status} label={item.title} value={String(lanes[item.status].length)} note={item.note} tone={LANE_TONES[item.status]} />
               ))}
-              {/* Today in Cairo, from the backend (#154): item revenue only, without delivery fees or cancelled orders. */}
+              {/* Today in Istanbul, from the backend (#154): item revenue only, without delivery fees or cancelled orders. */}
               <Kpi
                 label={t('Today')}
                 value={today.data ? formatMoney(today.data.revenue) : '…'}

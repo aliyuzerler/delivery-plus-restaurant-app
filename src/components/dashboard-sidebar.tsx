@@ -24,7 +24,7 @@ export function DashboardSidebar({ state, descriptors, navigation }: BottomTabBa
   const { session } = useAuthSession();
   const { restaurants, restaurant } = useSelectedRestaurant();
   const locale = useLocale();
-  const otherLocale = locale === 'ar' ? 'en' : 'ar';
+  const otherLocale = locale === 'tr' ? 'en' : 'tr';
   const others = (restaurants.data ?? []).filter((r) => r.id !== restaurant?.id);
 
   return (

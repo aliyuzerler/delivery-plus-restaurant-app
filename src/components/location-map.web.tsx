@@ -18,8 +18,8 @@ export type { LocationMapProps } from './location-map';
  */
 export const MAP_AVAILABLE = true;
 
-/** Where the map opens before a pin exists: the build's fixed location when one is set, else central Cairo. */
-const DEFAULT_CENTER: L.LatLngTuple = parseFixedLocation(process.env.EXPO_PUBLIC_FIXED_LOCATION) ?? [30.0444, 31.2357];
+/** Where the map opens before a pin exists: the build's fixed location when one is set, else central Istanbul. */
+const DEFAULT_CENTER: L.LatLngTuple = parseFixedLocation(process.env.EXPO_PUBLIC_FIXED_LOCATION) ?? [41.0144, 28.9757];
 /** About 10 cm: more is noise from a tap. */
 const round = (value: number) => Math.round(value * 1e6) / 1e6;
 

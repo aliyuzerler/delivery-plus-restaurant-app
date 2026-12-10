@@ -2,7 +2,7 @@ import { Platform, StyleSheet, Text, type TextProps, type TextStyle } from 'reac
 
 import { BrandColors, Fonts, fontFamilyFor, ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { isRTL, useLocale } from '@/i18n';
+import { } from '@/i18n';
 
 export type ThemedTextProps = TextProps & {
   type?:
@@ -22,7 +22,6 @@ export type ThemedTextProps = TextProps & {
 
 export function ThemedText({ style, type = 'default', themeColor, ...rest }: ThemedTextProps) {
   const theme = useTheme();
-  const arabic = isRTL(useLocale());
   const family = textFontFamily(type, style);
 
   return (
@@ -30,7 +29,6 @@ export function ThemedText({ style, type = 'default', themeColor, ...rest }: The
       style={[
         { color: theme[themeColor ?? 'text'] },
         styles[type],
-        arabic ? arabicStyles[type] : null,
         style,
         family ? { fontFamily: family } : null,
       ]}
@@ -116,17 +114,3 @@ const styles = StyleSheet.create({
   },
 });
 
-/** Arabic needs taller lines (and a slightly larger small size) for its marks to breathe. No letter spacing. */
-const arabicStyles = StyleSheet.create({
-  title: { lineHeight: 42, letterSpacing: 0 },
-  subtitle: { lineHeight: 34, letterSpacing: 0 },
-  heading: { lineHeight: 28 },
-  default: { lineHeight: 26 },
-  defaultBold: { lineHeight: 26 },
-  small: { fontSize: 15, lineHeight: 24 },
-  smallBold: { fontSize: 15, lineHeight: 24 },
-  caption: { lineHeight: 18 },
-  link: {},
-  linkPrimary: {},
-  code: {},
-});

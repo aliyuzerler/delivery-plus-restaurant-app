@@ -46,7 +46,7 @@ export function StateView({ icon, title, message, actionLabel, onAction, tone = 
 /** Error state that tells offline failures apart from server errors. */
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const offline = error instanceof ApiError && error.statusCode === NETWORK_ERROR_STATUS;
-  // Server messages are shown in Arabic when the app has a translation for them (#151).
+  // Server messages are shown in Turkish when the app has a translation for them (#151).
   const message = error instanceof Error ? t(error.message) : t('Something went wrong. Please try again.');
 
   return (

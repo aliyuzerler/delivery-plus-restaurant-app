@@ -13,7 +13,7 @@ import { ApiError } from '@/services/api';
 import { registerAccount } from '@/services/auth';
 import { setSession } from '@/services/session';
 import { startEmailVerification } from '@/utils/email-verification';
-import { PHONE_HINT, normalizeEgyptianMobile, phoneError } from '@/utils/phone';
+import { PHONE_HINT, normalizeTurkishMobile, phoneError } from '@/utils/phone';
 import { t } from '@/i18n';
 
 type Field = 'fullName' | 'email' | 'phone' | 'password';
@@ -58,7 +58,7 @@ export default function RegisterScreen() {
         password,
         fullName: fullName.trim(),
         // The API stores E.164; send it normalized (#152).
-        phone: normalizeEgyptianMobile(phone) ?? undefined,
+        phone: normalizeTurkishMobile(phone) ?? undefined,
         role: 'RESTAURANT_OWNER',
       });
       if ('verificationRequired' in auth) {
@@ -134,7 +134,7 @@ export default function RegisterScreen() {
         testID="register-phone"
         ref={phoneRef}
         label={t('Phone')}
-        prefix="+20"
+        prefix="+90"
         value={phone}
         onChangeText={setPhone}
         onBlur={markTouched('phone')}

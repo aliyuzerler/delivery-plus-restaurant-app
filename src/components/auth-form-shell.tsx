@@ -81,7 +81,7 @@ export function AuthFormShell({ title, subtitle, children, footer, aside }: Auth
 /** Switches to the other language. Ids: `auth-language`. */
 export function AuthLanguageToggle() {
   const locale = useLocale();
-  const other = locale === 'ar' ? 'en' : 'ar';
+  const other = locale === 'tr' ? 'en' : 'tr';
   return (
     <Pressable
       testID="auth-language"

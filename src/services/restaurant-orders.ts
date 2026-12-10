@@ -62,8 +62,8 @@ export async function rejectRestaurantOrder(orderId: string, reason: string): Pr
   return apiPatch<RestaurantOrder>(`/api/orders/${encodeURIComponent(orderId)}/status`, trimmed ? { status: 'CANCELLED', reason: trimmed } : { status: 'CANCELLED' }, true);
 }
 
-/** GET /api/orders/restaurant/:id/summary (#154): today in Cairo, computed by the backend. */
-export type TodaySummary = { orders: number; active: number; delivered: number; cancelled: number; revenue: string; currency: 'EGP' };
+/** GET /api/orders/restaurant/:id/summary (#154): today in Istanbul, computed by the backend. */
+export type TodaySummary = { orders: number; active: number; delivered: number; cancelled: number; revenue: string; currency: 'TRY' };
 
 export async function fetchTodaySummary(restaurantId: string): Promise<TodaySummary> {
   return apiGet<TodaySummary>(`/api/orders/restaurant/${encodeURIComponent(restaurantId)}/summary`, true);

@@ -2,7 +2,7 @@ import type { BadgeTone } from '@/components/ui/badge';
 import { ApiError } from '@/services/api';
 import type { MenuResponse } from '@/services/menus';
 import type { ApprovalStatus, Restaurant } from '@/services/restaurants';
-import { normalizeEgyptianMobile } from '@/utils/phone';
+import { normalizeTurkishMobile } from '@/utils/phone';
 import { t } from '@/i18n/core';
 
 /** The steps of the onboarding wizard (#28), in order. */
@@ -91,8 +91,8 @@ export function cuisineTagsFromText(text: string): string[] {
 export type DetailsForm = {
   name: string;
   legalName: string;
-  commercialRegistrationNumber: string;
-  taxCardNumber: string;
+  tradeRegistryNumber: string;
+  vkn: string;
   contactPhone: string;
   cuisineTags: string;
   description: string;
@@ -100,17 +100,20 @@ export type DetailsForm = {
 
 export type DetailsErrors = Partial<Record<keyof DetailsForm, string>>;
 
-const REGISTRATION_NUMBER = /^[0-9A-Za-z][0-9A-Za-z/ -]{0,49}$/;
+/** The backend's own rules (restaurant-service DTO): vkn is 10 digits (VKN) or 11 (a sole
+ * proprietor's TCKN); the trade registry number starts with a digit and allows digits, spaces
+ * and "-", 4-20 characters. */
+const VKN = /^\d{10,11}$/;
+const TRADE_REGISTRY_NUMBER = /^[\d][\d -]{3,19}$/;
 
 /** Field checks for the details step, the same rules as restaurant-service's DTO. */
 export function detailsErrors(form: DetailsForm): DetailsErrors {
   const errors: DetailsErrors = {};
   if (form.name.trim().length < 2) errors.name = t('Enter the restaurant name customers will see');
   if (form.legalName.trim() && form.legalName.trim().length < 2) errors.legalName = t('Enter the full legal name');
-  for (const field of ['commercialRegistrationNumber', 'taxCardNumber'] as const) {
-    if (form[field].trim() && !REGISTRATION_NUMBER.test(form[field].trim())) errors[field] = t('Use only letters, digits, spaces, "-" and "/"');
-  }
-  if (form.contactPhone.trim() && !normalizeEgyptianMobile(form.contactPhone)) errors.contactPhone = t('Enter an Egyptian mobile number, e.g. 010 1234 5678');
+  if (form.tradeRegistryNumber.trim() && !TRADE_REGISTRY_NUMBER.test(form.tradeRegistryNumber.trim())) errors.tradeRegistryNumber = t('Trade registry number: digits, spaces and "-"');
+  if (form.vkn.trim() && !VKN.test(form.vkn.trim())) errors.vkn = t('VKN: 10 digits, or 11 for a sole proprietor (TCKN)');
+  if (form.contactPhone.trim() && !normalizeTurkishMobile(form.contactPhone)) errors.contactPhone = t('Enter a Turkish mobile number, e.g. 0532 123 45 67');
   const tags = form.cuisineTags.split(/[,،]/).map((tag) => tag.trim()).filter(Boolean);
   if (tags.some((tag) => tag.length < 2 || tag.length > 30)) errors.cuisineTags = t('Each cuisine label needs 2 to 30 characters');
   return errors;
@@ -120,8 +123,8 @@ export function detailsFormOf(restaurant: Restaurant | null): DetailsForm {
   return {
     name: restaurant?.name ?? '',
     legalName: restaurant?.legalName ?? '',
-    commercialRegistrationNumber: restaurant?.commercialRegistrationNumber ?? '',
-    taxCardNumber: restaurant?.taxCardNumber ?? '',
+    tradeRegistryNumber: restaurant?.tradeRegistryNumber ?? '',
+    vkn: restaurant?.vkn ?? '',
     contactPhone: restaurant?.contactPhone ?? '',
     cuisineTags: (restaurant?.cuisineTags ?? []).join(', '),
     description: restaurant?.description ?? '',
@@ -134,9 +137,9 @@ export function detailsPayload(form: DetailsForm) {
   return {
     name: form.name.trim(),
     legalName: optional(form.legalName),
-    commercialRegistrationNumber: optional(form.commercialRegistrationNumber),
-    taxCardNumber: optional(form.taxCardNumber),
-    contactPhone: form.contactPhone.trim() ? normalizeEgyptianMobile(form.contactPhone) : null,
+    tradeRegistryNumber: optional(form.tradeRegistryNumber),
+     vkn: optional(form.vkn),
+    contactPhone: form.contactPhone.trim() ? normalizeTurkishMobile(form.contactPhone) : null,
     cuisineTags: cuisineTagsFromText(form.cuisineTags),
     description: form.description.trim() ? form.description.trim() : null,
   };

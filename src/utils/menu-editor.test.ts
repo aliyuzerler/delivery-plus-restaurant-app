@@ -15,7 +15,7 @@ describe('parsePrice', () => {
   });
 
   it('rejects anything else', () => {
-    for (const text of ['', 'abc', '45.555', '-3', '4 5', 'EGP 45']) expect(parsePrice(text)).toBeNull();
+    for (const text of ['', 'abc', '45.555', '-3', '4 5', '₺ 45']) expect(parsePrice(text)).toBeNull();
   });
 });
 
@@ -32,7 +32,7 @@ describe('validateItemDraft', () => {
     expect(validateItemDraft({ ...valid, description: 'x'.repeat(501) }).description).toMatch(/under 500/);
     expect(validateItemDraft({ ...valid, price: 'free' }).price).toMatch(/Enter a price/);
     expect(validateItemDraft({ ...valid, price: '0' }).price).toBe('The price must be more than 0');
-    expect(validateItemDraft({ ...valid, price: '100000.01' }).price).toMatch(/at most EGP 100,000/);
+    expect(validateItemDraft({ ...valid, price: '100000.01' }).price).toMatch(/at most 100.000 ₺/);
   });
 });
 

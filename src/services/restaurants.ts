@@ -30,8 +30,8 @@ export type Restaurant = {
   approvedAt?: string | null;
   approvalNote?: string | null;
   legalName?: string | null;
-  commercialRegistrationNumber?: string | null;
-  taxCardNumber?: string | null;
+  tradeRegistryNumber?: string | null;
+  vkn?: string | null;
   contactPhone?: string | null;
   lastReview?: RestaurantReviewSummary | null;
   createdAt?: string;
@@ -46,8 +46,8 @@ export type RestaurantDetails = {
   latitude?: number;
   longitude?: number;
   legalName?: string | null;
-  commercialRegistrationNumber?: string | null;
-  taxCardNumber?: string | null;
+  tradeRegistryNumber?: string | null;
+  vkn?: string | null;
   contactPhone?: string | null;
   cuisineTags?: string[];
 };

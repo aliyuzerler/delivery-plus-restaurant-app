@@ -232,10 +232,10 @@ function Wizard({ restaurant }: { restaurant: Restaurant | null }) {
               {t('Customers see the restaurant name. The legal details stay private; only the legal name is required.')}
             </ThemedText>
             <FormTextInput testID="onboarding-name" label={t('Restaurant name')} icon="store" value={details.name} onChangeText={(name) => setDetails({ ...details, name })} error={detailsTouched ? errors.name : undefined} />
-            <FormTextInput testID="onboarding-legal-name" label={t('Legal name')} icon="edit" value={details.legalName} onChangeText={(legalName) => setDetails({ ...details, legalName })} hint={t('As registered, e.g. Cairo Kitchen LLC. Required to submit.')} error={detailsTouched ? errors.legalName : undefined} />
-            <FormTextInput testID="onboarding-registration" label={t('Commercial registration number')} value={details.commercialRegistrationNumber} onChangeText={(value) => setDetails({ ...details, commercialRegistrationNumber: value })} placeholder={t('Optional')} error={detailsTouched ? errors.commercialRegistrationNumber : undefined} />
-            <FormTextInput testID="onboarding-tax-card" label={t('Tax card number')} value={details.taxCardNumber} onChangeText={(value) => setDetails({ ...details, taxCardNumber: value })} placeholder={t('Optional')} error={detailsTouched ? errors.taxCardNumber : undefined} />
-            <FormTextInput testID="onboarding-phone" label={t('Contact phone')} icon="phone" prefix="+20" keyboardType="phone-pad" value={details.contactPhone} onChangeText={(contactPhone) => setDetails({ ...details, contactPhone })} hint={t('Drivers call this number during a delivery. Required to submit.')} error={detailsTouched ? errors.contactPhone : undefined} />
+            <FormTextInput testID="onboarding-legal-name" label={t('Legal name')} icon="edit" value={details.legalName} onChangeText={(legalName) => setDetails({ ...details, legalName })} hint={t('As registered, e.g. Istanbul Kitchen LLC. Required to submit.')} error={detailsTouched ? errors.legalName : undefined} />
+            <FormTextInput testID="onboarding-registration" label={t('Commercial registration number')} value={details.tradeRegistryNumber} onChangeText={(value) => setDetails({ ...details, tradeRegistryNumber: value })} placeholder={t('Optional')} error={detailsTouched ? errors.tradeRegistryNumber : undefined} />
+            <FormTextInput testID="onboarding-tax-card" label={t('Tax card number')} value={details.vkn} onChangeText={(value) => setDetails({ ...details, vkn: value })} placeholder={t('Optional')} error={detailsTouched ? errors.vkn : undefined} />
+            <FormTextInput testID="onboarding-phone" label={t('Contact phone')} icon="phone" prefix="+90" keyboardType="phone-pad" value={details.contactPhone} onChangeText={(contactPhone) => setDetails({ ...details, contactPhone })} hint={t('Drivers call this number during a delivery. Required to submit.')} error={detailsTouched ? errors.contactPhone : undefined} />
             <FormTextInput testID="onboarding-cuisine" label={t('Cuisine')} icon="food" value={details.cuisineTags} onChangeText={(cuisineTags) => setDetails({ ...details, cuisineTags })} hint={t('Up to 5, separated by commas, e.g. Burgers, Fries')} error={detailsTouched ? errors.cuisineTags : undefined} />
             <FormTextInput testID="onboarding-description" label={t('Description')} value={details.description} onChangeText={(description) => setDetails({ ...details, description })} placeholder={t('Optional')} multiline />
             <StepFooter back={back} title={t('Next')} testID="onboarding-next" onPress={() => void saveDetails()} loading={busy === 'details'} />
@@ -309,8 +309,8 @@ function Wizard({ restaurant }: { restaurant: Restaurant | null }) {
           <Card testID="onboarding-step-review">
             <Summary label={t('Restaurant name')} value={restaurant.name} />
             <Summary label={t('Legal name')} value={restaurant.legalName} />
-            <Summary label={t('Commercial registration number')} value={restaurant.commercialRegistrationNumber} />
-            <Summary label={t('Tax card number')} value={restaurant.taxCardNumber} />
+            <Summary label={t('Commercial registration number')} value={restaurant.tradeRegistryNumber} />
+            <Summary label={t('Tax card number')} value={restaurant.vkn} />
             <Summary label={t('Contact phone')} value={restaurant.contactPhone ? formatPhone(restaurant.contactPhone) : null} />
             <Summary label={t('Cuisine')} value={restaurant.cuisineTags?.join(', ')} />
             <Summary label={t('Street address')} value={restaurant.address} />

@@ -15,8 +15,8 @@ describe("today's orders on the board (#27)", () => {
     expect([0, 1, 2, 3, 11].map(todayOrdersLabel)).toEqual(['0 orders', '1 order', '2 orders', '3 orders', '11 orders']);
   });
 
-  it('uses the Arabic form for each count: zero, one, dual, 3–10 and 11–99, and 100+', () => {
-    setCurrentLocale('ar');
-    expect([0, 1, 2, 3, 11, 100].map(todayOrdersLabel)).toEqual(['لا طلبات', 'طلب واحد', 'طلبان', '3 طلبات', '11 طلبًا', '100 طلب']);
+  it('uses the Turkish form for each count: one and other', () => {
+    setCurrentLocale('tr');
+    expect([0, 1, 2, 3, 11, 100].map(todayOrdersLabel)).toEqual(['0 sipariş', '1 sipariş', '2 sipariş', '3 sipariş', '11 sipariş', '100 sipariş']);
   });
 });

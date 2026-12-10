@@ -50,7 +50,7 @@ export const KIT_FILES = [
   'src/i18n/coverage.test.ts',
   'src/i18n/device.ts',
   'src/i18n/index.ts',
-  'src/i18n/kit-ar.ts',
+  'src/i18n/kit-tr.ts',
   'src/services/api.errors.test.ts',
   'src/services/api.test.ts',
   'src/services/api.ts',
