@@ -6,6 +6,7 @@ import { SIDEBAR_MIN_WIDTH } from '@/components/dashboard-sidebar';
 import { OrderDetailSheet } from '@/components/order-detail-sheet';
 import { RestaurantOrderCard } from '@/components/restaurant-order-card';
 import { RestaurantPicker } from '@/components/restaurant-picker';
+import { WorkingHoursCard } from '@/components/working-hours-card';
 import { ThemedText } from '@/components/themed-text';
 import { AppButton } from '@/components/ui/app-button';
 import { Badge, type BadgeTone } from '@/components/ui/badge';
@@ -96,6 +97,8 @@ export default function HomeScreen() {
         ) : (
           <>
             {sidebar ? null : <RestaurantPicker restaurants={restaurants.data ?? []} selectedId={restaurant.id} onSelect={selectRestaurantId} />}
+
+            <WorkingHoursCard restaurant={live} onSaved={() => setNotice(t('Working hours saved'))} />
 
             <View style={styles.boardHeader}>
               <View style={styles.flex}>

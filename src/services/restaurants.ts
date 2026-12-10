@@ -1,4 +1,4 @@
-import { apiGet, apiPatch, apiPost } from '@/services/api';
+import { apiGet, apiPatch, apiPost, apiPut } from '@/services/api';
 import type { PresignedUpload } from '@/utils/image-upload';
 
 export type RestaurantStatus = 'OPEN' | 'CLOSED' | 'BUSY' | 'SUSPENDED';
@@ -85,6 +85,24 @@ export async function confirmRestaurantImage(restaurantId: string, imageType: Re
 export type OwnerRestaurantStatus = Exclude<RestaurantStatus, 'SUSPENDED'>;
 
 /** Opens, pauses (BUSY) or closes the restaurant. Ownership and approval are checked by restaurant-service. */
+/** Faz 5.2: one day's rule, wall-clock Istanbul. 0 = Monday … 6 = Sunday. */
+export type WorkingHoursDay = {
+  day: number;
+  opens: string;
+  closes: string;
+  isOpen: boolean;
+};
+
+/** Faz 5.2: the restaurant's week; empty when none are configured. */
+export async function getWorkingHours(restaurantId: string): Promise<WorkingHoursDay[]> {
+  return apiGet<WorkingHoursDay[]>(`/api/restaurants/${encodeURIComponent(restaurantId)}/working-hours`, true);
+}
+
+/** Faz 5.2: replace the whole week; 7 rows, Monday first. */
+export async function updateWorkingHours(restaurantId: string, week: WorkingHoursDay[]): Promise<WorkingHoursDay[]> {
+  return apiPut<WorkingHoursDay[]>(`/api/restaurants/${encodeURIComponent(restaurantId)}/working-hours`, { week }, true);
+}
+
 export async function updateRestaurantStatus(restaurantId: string, status: OwnerRestaurantStatus): Promise<Restaurant> {
   return apiPatch<Restaurant>(`/api/restaurants/${encodeURIComponent(restaurantId)}/status`, { status }, true);
 }

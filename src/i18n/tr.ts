@@ -279,6 +279,24 @@ export const appTurkish: Readonly<Record<string, string>> = {
   // Faz 4.3: VKN ve ticaret sicil doğrulama mesajları (backend'in kendi kuralları)
   'Trade registry number: digits, spaces and "-"': 'Ticaret sicil numarası: rakam, boşluk ve "-" kullanın',
   'VKN: 10 digits, or 11 for a sole proprietor (TCKN)': 'VKN: 10 hane; münferit işletme için TCKN 11 hane',
+  // Faz 5.2: restoran çalışma saatleri
+  'Working hours': 'Çalışma saatleri',
+  'Loading…': 'Yükleniyor…',
+  'Istanbul time. A closing time earlier than the opening time runs into the next day.':
+    'İstanbul saatiyle. Kapanış saati açılıştan erkense ertesi güne sarkar.',
+  Monday: 'Pazartesi',
+  Tuesday: 'Salı',
+  Wednesday: 'Çarşamba',
+  Thursday: 'Perşembe',
+  Friday: 'Cuma',
+  Saturday: 'Cumartesi',
+  Sunday: 'Pazar',
+  Opens: 'Açılış',
+  Closes: 'Kapanış',
+  'Opening and closing times must be HH:mm': 'Açılış ve kapanış saatleri HH:mm biçiminde olmalı',
+  'Save hours': 'Saatleri kaydet',
+  'Working hours saved': 'Çalışma saatleri kaydedildi',
+
 };
 
 /** #27: counted nouns for tn(), keyed by the English plural; Turkish needs one/other only. */
