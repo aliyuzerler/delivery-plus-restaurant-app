@@ -63,7 +63,19 @@ export async function rejectRestaurantOrder(orderId: string, reason: string): Pr
 }
 
 /** GET /api/orders/restaurant/:id/summary (#154): today in Istanbul, computed by the backend. */
-export type TodaySummary = { orders: number; active: number; delivered: number; cancelled: number; revenue: string; currency: 'TRY' };
+export type TodaySummary = {
+  orders: number;
+  active: number;
+  delivered: number;
+  cancelled: number;
+  /** Item revenue today (Istanbul), without delivery fees or cancelled orders (#154). */
+  revenue: string;
+  /** Faz 5.4: the marketplace commission deducted from today's paid orders; 0.00 before Faz 5.4. */
+  commission: string;
+  /** Faz 5.4: what the restaurant keeps today (revenue minus commission). */
+  netRevenue: string;
+  currency: 'TRY';
+};
 
 export async function fetchTodaySummary(restaurantId: string): Promise<TodaySummary> {
   return apiGet<TodaySummary>(`/api/orders/restaurant/${encodeURIComponent(restaurantId)}/summary`, true);

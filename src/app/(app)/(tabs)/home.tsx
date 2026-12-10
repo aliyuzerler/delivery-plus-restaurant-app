@@ -136,6 +136,15 @@ export default function HomeScreen() {
                 valueTestID="today-revenue"
                 noteTestID="today-orders"
               />
+              {/* Faz 5.4: what the restaurant keeps after the marketplace commission on today's paid orders. */}
+              <Kpi
+                label={t('Net today')}
+                value={today.data ? formatMoney(today.data.netRevenue) : '…'}
+                note={today.data ? t('Commission: {amount}', { amount: formatMoney(today.data.commission) }) : ''}
+                tone="neutral"
+                valueTestID="today-net-revenue"
+                noteTestID="today-commission"
+              />
             </View>
 
             {orders.isLoading ? (

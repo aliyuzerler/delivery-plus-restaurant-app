@@ -296,6 +296,9 @@ export const appTurkish: Readonly<Record<string, string>> = {
   'Opening and closing times must be HH:mm': 'Açılış ve kapanış saatleri HH:mm biçiminde olmalı',
   'Save hours': 'Saatleri kaydet',
   'Working hours saved': 'Çalışma saatleri kaydedildi',
+  // Faz 5.4: komisyon görünürlüğü (sahibi panosu)
+  'Net today': 'Bugün net',
+  'Commission: {amount}': 'Komisyon: {amount}',
 
 };
 
